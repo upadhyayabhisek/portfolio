@@ -8,6 +8,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const container = document.getElementById("blogContainer");
   const articleCount = document.getElementById("articleCount");
 
+  const pagination = document.getElementById("pagination");
+  const POSTS_PER_PAGE = 2;
+  let allPosts = [];
+  let currentPage = 1;
+
   // THEME MANAGEMENT
   function applyTheme(theme) {
     html.setAttribute("data-theme", theme);
@@ -157,8 +162,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     link.append(label, arrow);
 
-    // ASSEMBLE CONTENT
-
     content.append(meta, title, description, tagElements, link);
 
     article.append(content);
@@ -166,11 +169,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return article;
   }
 
-  function renderBlogs(posts) {
+  function renderBlogs(posts, page = 1) {
     if (!container) return;
-
     container.replaceChildren();
-
     if (!posts.length) {
       container.appendChild(
         createElement(
@@ -179,28 +180,89 @@ document.addEventListener("DOMContentLoaded", () => {
           "NO ARTICLES YET. SOMETHING IS IN THE WORKS.",
         ),
       );
-
       updateCount(0);
+      if (pagination) pagination.replaceChildren();
       return;
     }
 
-    // SORT NEWEST FIRST
+    function renderPagination(totalPages) {
+      if (!pagination) return;
+      pagination.replaceChildren();
+      if (totalPages <= 1) return;
+      const previous = createElement("button", "page-btn page-arrow", "← PREV");
+      previous.disabled = currentPage === 1;
+      previous.addEventListener("click", () => {
+        changePage(currentPage - 1);
+      });
+      pagination.appendChild(previous);
+      for (let i = 1; i <= totalPages; i++) {
+        const button = createElement(
+          "button",
+          `page-btn ${i === currentPage ? "active" : ""}`,
+          String(i).padStart(2, "0"),
+        );
+        button.setAttribute("aria-label", `Go to page ${i}`);
+        if (i === currentPage) {
+          button.setAttribute("aria-current", "page");
+        }
+        button.addEventListener("click", () => {
+          changePage(i);
+        });
 
+        pagination.appendChild(button);
+      }
+      const next = createElement("button", "page-btn page-arrow", "NEXT →");
+
+      next.disabled = currentPage === totalPages;
+
+      next.addEventListener("click", () => {
+        changePage(currentPage + 1);
+      });
+
+      pagination.appendChild(next);
+    }
+
+    function changePage(page) {
+      if (page < 1 || page > Math.ceil(allPosts.length / POSTS_PER_PAGE)) {
+        return;
+      }
+      currentPage = page;
+      renderBlogs(allPosts, currentPage);
+      document.querySelector(".journal-content")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+
+    // SORT NEWEST FIRST
     const sortedPosts = [...posts].sort((a, b) => {
       const dateA = new Date(`${a.date || "1970-01-01"}T00:00:00`);
-
       const dateB = new Date(`${b.date || "1970-01-01"}T00:00:00`);
 
       return dateB - dateA;
     });
 
-    updateCount(sortedPosts.length);
+    allPosts = sortedPosts;
 
-    sortedPosts.forEach((post, index) => {
-      const article = createArticle(post, index);
+    const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
+
+    currentPage = Math.min(Math.max(page, 1), totalPages);
+
+    updateCount(allPosts.length);
+
+    // GET POSTS FOR CURRENT PAGE
+    const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+    const endIndex = startIndex + POSTS_PER_PAGE;
+
+    const currentPosts = allPosts.slice(startIndex, endIndex);
+
+    currentPosts.forEach((post, index) => {
+      const article = createArticle(post, startIndex + index);
 
       container.appendChild(article);
     });
+
+    renderPagination(totalPages);
   }
 
   async function fetchBlogs() {
