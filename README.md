@@ -21,7 +21,7 @@ This repository contains the source code for my personal portfolio website. It s
 
 ## Run Locally
 
-Clone the repository:
+Clone the repository to change modify or such:
 
 ```bash
 git clone https://github.com/upadhyayabhisek/portfolio.git
