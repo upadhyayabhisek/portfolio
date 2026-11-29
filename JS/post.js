@@ -334,10 +334,15 @@ document.addEventListener("DOMContentLoaded", () => {
       post.title || "Untitled Article",
     );
 
-    const description = createElement(
-      "p",
-      "post-description",
-      post.description || "An article by Abhisek Upadhyay.",
+    const description = createElement("p", "post-description");
+
+    const tldr = createElement("strong", "tldr-label", "TL;DR: ");
+
+    description.append(
+      tldr,
+      document.createTextNode(
+        post.description || "An article by Abhisek Upadhyay.",
+      ),
     );
 
     const meta = createElement("div", "post-meta");
