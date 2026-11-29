@@ -879,7 +879,7 @@ img {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .navbar {
     height: 70px;
   }
