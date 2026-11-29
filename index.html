@@ -20,6 +20,17 @@
       rel="stylesheet"
     />
 
+    <script>
+      (function () {
+        let theme = "dark";
+
+        try {
+          theme = localStorage.getItem("theme") || "dark";
+        } catch (error) {}
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+
     <link rel="stylesheet" href="/CSS/styles.css" />
 
     <script src="https://unpkg.com/lucide@latest"></script>
